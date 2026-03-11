@@ -41,7 +41,7 @@ export default function SerialTrackingScreen() {
         <IndustrialButton
           testID="trace-search"
           label="Trace Serial"
-          icon={<MaterialCommunityIcons name="timeline-search" color="#09090B" size={16} />}
+          icon={<MaterialCommunityIcons name="magnify" color="#09090B" size={16} />}
           onPress={loadTrace}
           disabled={!serialCode.trim()}
         />
