@@ -1,0 +1,155 @@
+{
+  "identity": {
+    "persona": "E1: The Anti-AI Designer",
+    "mission": "Create a tactical, high-contrast industrial interface that prioritizes speed, legibility, and error reduction in dark, chaotic warehouse environments.",
+    "core_principles": [
+      "Tactical Visibility: High contrast always. Elements must be visible in low light.",
+      "Glove-First Design: Touch targets > 48px. Spacing > 16px. No tiny links.",
+      "Scan-Centric: The 'Scan' action is the heartbeat. It should be accessible instantly.",
+      "Data Clarity: Serial numbers and locations use Monospace fonts for zero ambiguity."
+    ]
+  },
+  "design_system": {
+    "theme": "dark",
+    "colors": {
+      "background": {
+        "primary": "#09090B",
+        "secondary": "#18181B",
+        "tertiary": "#27272A"
+      },
+      "text": {
+        "primary": "#FAFAFA",
+        "secondary": "#A1A1AA",
+        "tertiary": "#71717A",
+        "inverse": "#09090B"
+      },
+      "brand": {
+        "primary": "#FACC15",
+        "primary_foreground": "#09090B",
+        "secondary": "#3B82F6",
+        "accent": "#F59E0B"
+      },
+      "functional": {
+        "success": "#22C55E",
+        "warning": "#F97316",
+        "error": "#EF4444",
+        "info": "#3B82F6",
+        "border": "#27272A"
+      }
+    },
+    "typography": {
+      "font_family": {
+        "heading": "System",
+        "body": "System",
+        "mono": "SpaceMono"
+      },
+      "sizes": {
+        "xs": 12,
+        "sm": 14,
+        "base": 16,
+        "lg": 18,
+        "xl": 20,
+        "2xl": 24,
+        "3xl": 30,
+        "4xl": 36
+      },
+      "weights": {
+        "regular": "400",
+        "medium": "500",
+        "semibold": "600",
+        "bold": "700"
+      }
+    },
+    "spacing": {
+      "xs": 4,
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "xl": 32,
+      "2xl": 48
+    },
+    "border_radius": {
+      "sm": 4,
+      "md": 8,
+      "lg": 12,
+      "xl": 16,
+      "full": 9999
+    }
+  },
+  "components": {
+    "Button": {
+      "base": "h-14 rounded-xl flex-row justify-center items-center px-6 active:opacity-90",
+      "variants": {
+        "primary": "bg-yellow-400 border border-yellow-500",
+        "secondary": "bg-zinc-800 border border-zinc-700",
+        "outline": "bg-transparent border-2 border-zinc-700",
+        "ghost": "bg-transparent",
+        "destructive": "bg-red-900/50 border border-red-800"
+      },
+      "text_variants": {
+        "primary": "text-zinc-950 font-bold text-lg",
+        "secondary": "text-zinc-100 font-semibold text-lg",
+        "outline": "text-zinc-100 font-semibold text-lg",
+        "ghost": "text-zinc-300 font-medium",
+        "destructive": "text-red-200 font-semibold"
+      }
+    },
+    "Card": {
+      "container": "bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-4",
+      "header": "flex-row justify-between items-center mb-3",
+      "title": "text-zinc-100 font-bold text-lg",
+      "subtitle": "text-zinc-400 text-sm"
+    },
+    "Input": {
+      "wrapper": "mb-4",
+      "label": "text-zinc-400 text-sm font-medium mb-2 uppercase tracking-wider",
+      "field": "h-14 bg-zinc-950 border border-zinc-800 rounded-lg px-4 text-zinc-100 text-lg font-mono placeholder:text-zinc-600 focus:border-yellow-400"
+    },
+    "Badge": {
+      "base": "px-2 py-1 rounded-md self-start",
+      "text": "text-xs font-bold uppercase tracking-wider",
+      "variants": {
+        "success": "bg-green-900/40 border border-green-800",
+        "warning": "bg-amber-900/40 border border-amber-800",
+        "error": "bg-red-900/40 border border-red-800",
+        "neutral": "bg-zinc-800 border border-zinc-700"
+      }
+    },
+    "Scanner": {
+      "overlay": "absolute inset-0 bg-black/50 justify-center items-center",
+      "frame": "w-64 h-64 border-2 border-yellow-400 bg-transparent rounded-3xl",
+      "laser": "h-0.5 bg-red-500 w-full animate-pulse"
+    }
+  },
+  "layout_patterns": {
+    "Screen": "flex-1 bg-zinc-950 pt-safe",
+    "Container": "flex-1 px-4",
+    "Section": "mb-8",
+    "Grid": "flex-row flex-wrap gap-4",
+    "List": "flex-1"
+  },
+  "image_assets": {
+    "warehouse_context": "https://images.unsplash.com/photo-1739204618173-3e89def7140f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwxfHx3YXJlaG91c2UlMjB3b3JrZXIlMjBpbnZlbnRvcnklMjBwZGF8ZW58MHx8fHwxNzczMjQ2Mjg1fDA&ixlib=rb-4.1.0&q=85",
+    "technician_repair": "https://images.unsplash.com/photo-1753964724380-2c5ae02512a8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwyfHxpbmR1c3RyaWFsJTIwc2VydmVyJTIwcmFjayUyMHRlY2huaWNpYW4lMjByZXBhaXJ8ZW58MHx8fHwxNzczMjQ2MjgwfDA&ixlib=rb-4.1.0&q=85",
+    "inventory_boxes": "https://images.unsplash.com/photo-1627915589334-14a3c3e3a741?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwyfHx3YXJlaG91c2UlMjB3b3JrZXIlMjBpbnZlbnRvcnklMjBwZGF8ZW58MHx8fHwxNzczMjQ2Mjg1fDA&ixlib=rb-4.1.0&q=85",
+    "circuit_board": "https://images.unsplash.com/photo-1601193450490-19d012254e16?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwzfHxpbmR1c3RyaWFsJTIwc2VydmVyJTIwcmFjayUyMHRlY2huaWNpYW4lMjByZXBhaXJ8ZW58MHx8fHwxNzczMjQ2MjgwfDA&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": [
+    "INSTALL_DEPENDENCIES: Ensure 'nativewind' (if using Expo 49/50+) or 'twrnc' is installed. If unavailable, replicate the Tailwind classes using standard StyleSheet objects.",
+    "SAFE_AREA: Always wrap the top-level View of a screen in a SafeAreaView (from react-native-safe-area-context).",
+    "KEYBOARD_AVOID: Use KeyboardAvoidingView behavior='padding' for all form screens.",
+    "TOUCH_TARGETS: Ensure all Pressable/TouchableOpacity areas are at least 48x48 points. Add 'hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}' to small icons.",
+    "FONTS: Use 'SpaceMono' for all serial numbers, SKU codes, and technical data.",
+    "LISTS: Use FlashList (if available) or FlatList. Always provide 'keyExtractor' and 'getItemLayout' for performance.",
+    "ICONS: Use Lucide React Native (lucide-react-native) with strokeWidth={2} or {2.5} for boldness.",
+    "TEST_IDS: Add 'testID' (not data-testid) prop to all interactive elements for React Native testing."
+  ],
+  "universal_guidelines": [
+    "Avoid gradients for backgrounds in this industrial context; solid dark colors reduce visual noise.",
+    "Don't center everything. Left align text for readability, center interactive buttons.",
+    "Use 'react-native-reanimated' for micro-interactions (e.g., button press scale down).",
+    "Create reusable components in 'components/ui/' folder: Button.tsx, Card.tsx, Input.tsx, Badge.tsx.",
+    "For 'Scan' features, simulate the camera view with a placeholder View if camera permissions/hardware are not available in the dev environment.",
+    "Ensure the app works in Offline Mode by caching data (TanStack Query + AsyncStorage)."
+  ]
+}
