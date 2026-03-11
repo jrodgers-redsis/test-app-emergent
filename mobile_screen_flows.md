@@ -1,39 +1,72 @@
-# Mobile Screen Flows
+# REDIX Mobile Screen Flows
 
-## 1. Authentication Flow
-`[Splash]` -> `[Login Selection (User/Pass OR Badge Scan)]` -> `[Context Selection (Warehouse A/B)]` -> `[Home Dashboard]`
+## 1) Core Navigation
+`Home`
+→ Receiving
+→ Inventory
+→ Serial Tracking
+→ Repairs
+→ Assembly
+→ Logistics
+→ Event Log
+→ Sync Center
 
-## 2. Receiving Flow
-`[Home]` -> `[Receiving Menu]`
-  -> `[Select Purchase Order]` (List View)
-    -> `[Scan Mode]` (Camera View overlay)
-      -> *Action: Scan Barcode*
-      -> `[Item Details Popup]` (If manual entry needed) OR Auto-Success Toast
-      -> *Loop: Continue Scanning*
-    -> `[Review Batch]` (List of scanned items)
-    -> `[Commit/Sync]`
+## 2) Receiving (Scan First)
+`Home`
+→ `Receiving`
+→ Scan location (bin/rack)
+→ Scan serial (barcode/QR)
+→ Serial type detection (manufacturer/internal)
+→ Duplicate validation
+→ Register serial + assign location
+→ Result card + event confirmation
 
-## 3. Repair Flow
-`[Home]` -> `[Technician Dashboard]`
-  -> `[Scan Unit to Repair]`
-    -> `[Repair Ticket Detail]` (Tabs: Info, History, Parts, Media)
-      -> Tab `[Parts]`: `[Scan Part to Consume]` -> `[Confirm Qty]`
-      -> Tab `[Media]`: `[Take Photo]` -> `[Preview]` -> `[Save]`
-      -> *Action: Change Status (In Progress -> QA)*
-    -> `[Close Ticket]`
+## 3) Inventory Operations
+`Home`
+→ `Inventory`
+→ Search by serial/item/bin
+→ Choose action:
+  - Move
+  - Reserve
+  - Adjust
+→ Confirm action
+→ Movement event created
 
-## 4. Inventory Move Flow
-`[Home]` -> `[Inventory Move]`
-  -> `[Step 1: Scan Source Bin]` (Validates Bin exists)
-  -> `[Step 2: Scan Item/Serial]` (Validates Item is in that bin)
-  -> `[Step 3: Scan Destination Bin]`
-  -> `[Confirm Move]` -> *Animation: Success Tick*
+## 4) Serial Traceability Flow
+`Home`
+→ `Serial Tracking`
+→ Scan/enter serial
+→ Load identity details
+→ View movement timeline
+→ View repair history
 
-## 5. Shipping Flow
-`[Home]` -> `[Shipping]`
-  -> `[Select Shipment/Order]`
-  -> `[Packing Mode]`
-    -> `[Scan Box Label]` (Creates Container context)
-    -> `[Scan Items]` (Adds to Container)
-    -> `[Close Box]` -> *Trigger: Print Content Label*
-  -> `[Dispatch Shipment]`
+## 5) Technician Repair Flow
+`Home`
+→ `Repairs`
+→ Load technician queue
+→ Start ticket from scanned serial
+→ Log stage updates + parts used + time
+→ Close repair ticket
+→ Repair completion event
+
+## 6) Assembly / Production Flow
+`Home`
+→ `Assembly`
+→ Enter build order
+→ Scan/enter component serials
+→ Validate BOM availability
+→ Consume components
+→ Generate final assembly serial
+
+## 7) Logistics Flow
+`Home`
+→ `Logistics`
+→ Packaging (scan serials + assign box)
+→ Add dimensions and save package
+→ Dispatch (carrier + tracking)
+→ Shipment event and status update
+
+## 8) Audit + Sync Flow
+`Home`
+→ `Event Log` (review latest actions)
+→ `Sync Center` (push queued actions, monitor failures)

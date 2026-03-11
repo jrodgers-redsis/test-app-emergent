@@ -1,65 +1,62 @@
-# Mobile Database Interactions & API Contract
+# REDIX Mobile → Backend API Interactions
 
-The mobile app interacts with the backend via REST APIs. The backend manages the MongoDB connection.
+## Context + Health
+- `GET /api/health`
+- `GET /api/context/summary`
 
-## 1. Auth & Session
-*   `POST /auth/login` -> returns `{ token, user_id, companies: [] }`
-*   `GET /auth/profile` -> returns `{ permissions: [] }`
+## Receiving
+- `POST /api/receiving/scan`
+  - Request:
+    ```json
+    {
+      "company_id": "REDIX-01",
+      "warehouse_id": "WH-MAIN",
+      "location_code": "RACK-A1-BIN-01",
+      "scanned_code": "MFG-ABC-001",
+      "item_code": "PN-SERVER-KIT",
+      "source_document": "PO-1001"
+    }
+    ```
+  - Response: serial kind, duplicate flag, status, event type
 
-## 2. Receiving API
-*   `GET /api/purchase-orders?status=OPEN`
-*   `POST /api/receiving/scan`
-    *   Input: `{ po_id, barcode, quantity, location_id }`
-    *   Logic: Checks if serial exists. If not, creates new document in `serials` collection.
-*   `POST /api/receiving/commit` -> Finalizes the batch.
+## Inventory
+- `GET /api/inventory/search?q=...`
+- `POST /api/inventory/move`
+- `POST /api/inventory/reserve`
+- `POST /api/inventory/adjust`
 
-## 3. Inventory API
-*   `GET /api/inventory/search?q={barcode}`
-    *   Returns: `{ type: 'ITEM' | 'BIN' | 'SERIAL', data: ... }`
-*   `POST /api/inventory/move`
-    *   Input: `{ serial_id, from_bin_id, to_bin_id }`
-    *   Logic: Updates `location` in `serials` collection. Adds entry to `movements` collection.
+## Serial Tracking
+- `GET /api/serials/{serial_code}`
+  - Returns identity, ownership context, movement history, repair history
 
-## 4. Repairs API
-*   `GET /api/repairs/queue` -> List of assigned tickets.
-*   `GET /api/repairs/{ticket_id}` -> Full details including `device_serial_id`.
-*   `POST /api/repairs/{ticket_id}/log`
-    *   Input: `{ action: 'PART_CONSUMED', part_serial_id: '...' }`
-*   `POST /api/repairs/{ticket_id}/close`
+## Repairs
+- `GET /api/repairs/queue?technician_id=...`
+- `POST /api/repairs/start`
+- `POST /api/repairs/{ticket_id}/log`
+- `POST /api/repairs/{ticket_id}/close?technician_id=...`
 
-## 5. Sync API (Offline)
-*   `POST /api/sync/batch`
-    *   Input: `[ { action: 'MOVE', payload: ... }, { action: 'RECEIVE', payload: ... } ]`
-    *   Logic: Transactional processing of queued actions. Returns `{ successes: [], failures: [] }`.
+## Assembly / Production
+- `POST /api/assembly/build`
+  - Validates component serials, consumes parts, creates final unit serial
 
-## 6. MongoDB Schema Design
+## Logistics
+- `POST /api/logistics/package`
+- `POST /api/logistics/dispatch`
 
-### Collection: `serials`
-```javascript
-{
-  _id: ObjectId,
-  sn: String, // Indexed, Unique
-  pn: String,
-  status: String,
-  location: {
-    warehouse: String,
-    bin: String
-  },
-  attributes: {
-    color: String,
-    firmware: String
-  }
-}
-```
+## Audit + Sync
+- `GET /api/events?limit=...`
+- `POST /api/sync/batch`
 
-### Collection: `events`
-```javascript
-{
-  _id: ObjectId,
-  entity_id: ObjectId, // Reference to serials._id
-  type: String, // MOVED, RECEIVED, REPAIRED
-  timestamp: Date,
-  user_id: String,
-  details: Object
-}
-```
+## MongoDB Collections Used by Mobile Flows
+- `serial_units` (serial lifecycle)
+- `inventory_movements` (movement ledger)
+- `inventory_balances` (item/location quantity)
+- `repairs`, `repair_logs` (technician workflow)
+- `shipments` (pack and dispatch)
+- `events` (immutable audit trail)
+- `sync_actions` (offline sync processing)
+
+## Hybrid Integration Notes (REST + Event/Webhook)
+- Mobile performs commands via REST.
+- ERP/other systems can consume operational changes via event stream/webhook bridge.
+- Event payloads are normalized for external integration and replay.

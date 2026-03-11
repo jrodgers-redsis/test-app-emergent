@@ -1,93 +1,81 @@
-# Mobile System Architecture: REDIX ERP Operations
+# REDIX Mobile Operations System Architecture
 
-## 1. High-Level Architecture
+## 1) Solution Scope
+REDIX Mobile is a **scan-centric industrial operations client** for warehouse operators, receiving teams, technicians, QC, and shipping staff.
 
-The system follows a **Hybrid Offline-First** architecture designed for resilience in warehouse environments where connectivity is spotty.
+The app is optimized for:
+- PDA / handheld scanners
+- low-light warehouse environments
+- gloves and one-hand operation
+- minimal typing / high-speed scanning
 
-### Components
-1.  **Mobile Client (Frontend)**
-    *   **Framework:** React Native (Expo SDK 54).
-    *   **State Management:** TanStack Query (Server State) + Zustand (Global Client State).
-    *   **Local Persistence:** generic `AsyncStorage` (or `expo-sqlite` for heavy data) for caching offline actions.
-    *   **UI Engine:** NativeWind (Tailwind) + Reanimated.
-2.  **API Gateway / Backend**
-    *   **Framework:** Python FastAPI.
-    *   **Protocol:** REST (HTTPS) + WebSockets (for live notifications/events).
-    *   **Documentation:** OpenAPI (Swagger) auto-generated.
-3.  **Database**
-    *   **Primary:** MongoDB (NoSQL) for flexible schema (Part Numbers, Serials, Logs).
-    *   **Reasoning:** Serial traceability requires storing complex, nested history trees which map perfectly to documents.
+## 2) Reference Architecture
 
----
+### Mobile Layer (Expo SDK 54)
+- React Native UI with large touch controls
+- Offline action queue and local cache
+- Scanner abstraction (camera scanner + hardware wedge scanner input)
+- Company/warehouse context switcher
 
-## 2. Offline-First Strategy (The "Sync Queue")
+### Integration Layer (FastAPI)
+- REST endpoints for operational commands and reads
+- Event endpoint for immutable audit trail
+- Sync endpoint for batched offline actions
+- Webhook/event bridge for ERP notifications (hybrid integration)
 
-Operational continuity is paramount. The app must never block the user because of network latency.
+### Data Layer (MongoDB)
+- `serial_units`: lifecycle + location + ownership
+- `inventory_movements`: RECEIVE/TRANSFER/RESERVE/ADJUST/SCRAP/SHIP
+- `repairs` and `repair_logs`: technician actions and stage progression
+- `shipments`: packaging and dispatch artifacts
+- `events`: full audit log (append-only)
+- `sync_actions`: offline sync processing records
 
-### The "Action Queue" Pattern
-1.  **User Action:** User scans a barcode to "Receive Item".
-2.  **Optimistic UI:** App immediately updates local state (e.g., inventory count +1) and shows "Success".
-3.  **Queueing:** The action payload (`{ type: 'RECEIVE', itemId: '123', timestamp: '...' }`) is persisted to the **Local Action Queue** (AsyncStorage).
-4.  **Background Sync:**
-    *   A background worker (or simple interval hook) checks network status.
-    *   If Online: Flushes the queue FIFO (First-In-First-Out) to the Backend `/sync/batch` endpoint.
-    *   If Error: Retries with exponential backoff.
-5.  **Conflict Resolution:**
-    *   "Last Write Wins" for simple fields.
-    *   "Append Only" for event logs (no conflicts possible).
-    *   Inventory conflicts (e.g., negative stock) trigger a "Correction Task" for the warehouse manager.
+## 3) Operational Event-Driven Model
+Every command writes:
+1. state mutation (e.g., inventory move)
+2. movement record (where relevant)
+3. event log record
 
----
+This guarantees traceability from PO intake to shipment dispatch.
 
-## 3. Data Models (MongoDB)
+## 4) Offline-First Architecture
 
-### `SerialUnit`
-The core atom of the system.
-```json
-{
-  "_id": "uuid",
-  "serial_number": "SN-12345",
-  "part_number": "PN-ABC",
-  "status": "IN_STOCK", // IN_REPAIR, SHIPPED, CONSUMED
-  "location": {
-    "warehouse_id": "wh_1",
-    "bin_id": "bin_A1"
-  },
-  "history": [
-    { "event": "RECEIVED", "date": "...", "user": "..." },
-    { "event": "MOVED", "from": "A1", "to": "B2" }
-  ]
-}
-```
+### Local Queue
+- Device stores actions locally with timestamp, actor, and context.
+- UI confirms action immediately (optimistic response) with pending sync marker.
 
-### `OperationEvent`
-Immutable audit log.
-```json
-{
-  "_id": "uuid",
-  "type": "INVENTORY_MOVE",
-  "actor_id": "user_1",
-  "payload": { ... },
-  "timestamp": "ISO8601",
-  "synced_at": "ISO8601"
-}
-```
+### Sync Mechanism
+- FIFO batch push to `POST /api/sync/batch`
+- Retry with exponential backoff
+- Idempotent `action_id` to avoid duplicates
 
----
+### Conflict Resolution Rules
+- **Inventory negative check**: reject and create conflict task
+- **Location mismatch**: fail action, prompt re-scan
+- **Repair stage mismatch**: apply server stage authority
+- **Event logs**: append-only (no overwrite conflicts)
 
-## 4. Security & Compliance
+## 5) Security Model (Enterprise Standard)
+- JWT auth with short-lived access tokens
+- RBAC by company/warehouse/module/action
+- TLS in transit; encrypted-at-rest database volumes
+- Device-level session lock and inactivity timeout
+- Immutable audit events for forensic review
 
-*   **Authentication:** OAuth2 / JWT Flow.
-    *   Technicians scan a "Login Badge" (QR Code containing a temporary session token or initiating a passwordless login flow) for fast access.
-*   **Role Based Access Control (RBAC):**
-    *   `OPERATOR`: Can Receive, Move.
-    *   `TECHNICIAN`: Can Repair, Consume Parts.
-    *   `MANAGER`: Can Adjust Stock, Override Errors.
-*   **Audit:** Every single scan is logged with GPS coordinates (optional) and Timestamp.
+## 6) Performance & Reliability
+- Search endpoints capped and indexed (`internal_serial`, `ticket_id`, `event_id`)
+- Thin payloads on mobile; lazy-load timelines
+- Batched sync transport for low bandwidth sites
+- Fail-fast validation for duplicates and invalid moves
 
----
+## 7) Error Handling Strategy
+- Input validation at API boundary
+- Human-readable operational errors (source mismatch, duplicate serial)
+- Retry-safe sync endpoint with per-action success/failure
+- Event entry for every failure path of operational significance
 
-## 5. Deployment Strategy
-*   **Mobile:** Expo EAS (Build for Android APK).
-    *   Distribute via internal MDM (Mobile Device Management) or side-loading on PDAs.
-*   **Backend:** Docker Container (FastAPI + Uvicorn).
+## 8) Multi-Entity Support
+- `company_id`, `warehouse_id` required in all write APIs
+- Currency fields normalized on ERP side; mobile consumes display-ready values
+- Designed for multi-company, multi-warehouse, and external system hooks
